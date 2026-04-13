@@ -3,9 +3,10 @@ import { createContext, useContext, useState } from 'react';
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const [user, setUser] = useState(null);       // { email, role }
-  const [requests, setRequests] = useState([]); // patient service requests
+  const [user, setUser] = useState(null);             // { email, role }
+  const [requests, setRequests] = useState([]);       // patient service requests
   const [appointments, setAppointments] = useState([]); // booked appointments
+  const [intakeSummary, setIntakeSummary] = useState(''); // structured AI intake summary
 
   function login(email, role) {
     setUser({ email, role });
@@ -41,6 +42,8 @@ export function AppProvider({ children }) {
         user,
         requests,
         appointments,
+        intakeSummary,
+        setIntakeSummary,
         login,
         logout,
         addRequest,
