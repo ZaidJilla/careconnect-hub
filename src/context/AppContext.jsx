@@ -27,7 +27,10 @@ export function AppProvider({ children }) {
   }
 
   function addAppointment(appointment) {
-    setAppointments((prev) => [...prev, { id: Date.now(), status: 'Pending', ...appointment }]);
+    setAppointments((prev) => [
+      ...prev,
+      { id: Date.now(), status: 'Pending', patientEmail: user?.email, ...appointment },
+    ]);
   }
 
   function updateAppointmentStatus(id, status) {

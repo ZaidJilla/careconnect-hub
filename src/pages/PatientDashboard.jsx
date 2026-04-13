@@ -4,7 +4,7 @@ import Navbar from '../components/Navbar';
 import StatusBadge from '../components/StatusBadge';
 
 export default function PatientDashboard() {
-  const { user, requests } = useApp();
+  const { user, requests, appointments } = useApp();
   const navigate = useNavigate();
 
   return (
@@ -25,6 +25,24 @@ export default function PatientDashboard() {
             + Submit New Request
           </button>
         </div>
+
+        {/* Appointments */}
+        {appointments.length > 0 && (
+          <div className="mb-8">
+            <h2 className="text-lg font-semibold text-[#0F172A] mb-3">My Appointments</h2>
+            <div className="space-y-3">
+              {[...appointments].reverse().map((appt) => (
+                <div key={appt.id} className="bg-white rounded-xl border border-gray-200 p-5 flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-semibold text-[#0F172A]">{appt.providerName}</p>
+                    <p className="text-sm text-gray-500 mt-0.5">{appt.specialty} · {appt.availability}</p>
+                  </div>
+                  <StatusBadge status={appt.status} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Requests list */}
         {requests.length === 0 ? (
