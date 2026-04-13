@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { sendIntakeMessage } from '../lib/claude.js';
+import { sendIntakeMessage } from '../lib/ai.js';
 import Navbar from '../components/Navbar';
 
 function Spinner() {

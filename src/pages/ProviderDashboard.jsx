@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import Navbar from '../components/Navbar';
 import StatusBadge from '../components/StatusBadge';
-import { generatePatientSummary } from '../lib/claude.js';
+import { generatePatientSummary } from '../lib/ai.js';
 import { useToast, Toast } from '../components/Toast';
 
 function Spinner() {

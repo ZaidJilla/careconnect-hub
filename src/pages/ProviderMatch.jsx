@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { matchProviders } from '../lib/claude.js';
+import { matchProviders } from '../lib/ai.js';
 import Navbar from '../components/Navbar';
 import ProviderCard from '../components/ProviderCard';
 import { useToast, Toast } from '../components/Toast';
