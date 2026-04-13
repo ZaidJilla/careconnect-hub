@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { matchProviders } from '../lib/claude.js';
 import Navbar from '../components/Navbar';
 import ProviderCard from '../components/ProviderCard';
+import { useToast, Toast } from '../components/Toast';
 
 const MOCK_PROVIDERS = [
   { name: 'Dr. Sarah Chen',      specialty: 'Primary Care',      rating: 4.9, availability: 'Today 2pm – 5pm' },
@@ -59,23 +60,14 @@ function ConfirmModal({ provider, onConfirm, onCancel }) {
   );
 }
 
-function Toast({ message, type }) {
-  const bg = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-yellow-500';
-  return (
-    <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 ${bg} text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-lg`}>
-      {message}
-    </div>
-  );
-}
-
 export default function ProviderMatch() {
   const { intakeSummary, addAppointment } = useApp();
   const navigate = useNavigate();
+  const { toast, showToast } = useToast();
   const [providers, setProviders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [selected, setSelected] = useState(null);   // provider pending confirmation
-  const [toast, setToast] = useState(null);
+  const [selected, setSelected] = useState(null);
   const called = useRef(false);
 
   useEffect(() => {
@@ -92,14 +84,10 @@ export default function ProviderMatch() {
       setProviders(top3.slice(0, 3));
     } catch {
       setError('Could not reach CareConnect AI. Please try again.');
+      showToast('Failed to load provider matches.', 'error');
     } finally {
       setLoading(false);
     }
-  }
-
-  function showToast(message, type = 'success') {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000);
   }
 
   function handleConfirm(provider) {
@@ -161,6 +149,19 @@ export default function ProviderMatch() {
           </div>
         )}
 
+        {/* Empty state after load */}
+        {!loading && !error && providers.length === 0 && (
+          <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
+            <p className="text-gray-400 text-sm">No matches found. Try again or update your intake.</p>
+            <button
+              onClick={fetchMatches}
+              className="mt-4 text-[#0EA5E9] underline text-sm hover:text-sky-600"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
         {/* Provider cards */}
         {!loading && providers.length > 0 && (
           <div className="flex flex-col gap-4">
@@ -171,7 +172,6 @@ export default function ProviderMatch() {
         )}
       </div>
 
-      {/* Confirmation modal */}
       {selected && (
         <ConfirmModal
           provider={selected}
@@ -180,8 +180,7 @@ export default function ProviderMatch() {
         />
       )}
 
-      {/* Toast */}
-      {toast && <Toast message={toast.message} type={toast.type} />}
+      <Toast toast={toast} />
     </div>
   );
 }

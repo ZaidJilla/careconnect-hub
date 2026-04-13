@@ -3,6 +3,7 @@ import { useApp } from '../context/AppContext';
 import Navbar from '../components/Navbar';
 import StatusBadge from '../components/StatusBadge';
 import { generatePatientSummary } from '../lib/claude.js';
+import { useToast, Toast } from '../components/Toast';
 
 function Spinner() {
   return (
@@ -14,14 +15,15 @@ function Spinner() {
 }
 
 const STATUS_ACTIONS = {
-  Pending:   { label: 'Confirm Appointment', next: 'Confirmed', cls: 'bg-[#0EA5E9] hover:bg-sky-600 text-white' },
-  Confirmed: { label: 'Mark Complete',       next: 'Completed', cls: 'bg-green-500 hover:bg-green-600 text-white' },
+  Pending:   { label: 'Confirm Appointment', next: 'Confirmed', cls: 'bg-[#0EA5E9] hover:bg-sky-600 text-white',  toastMsg: 'Appointment confirmed!',       toastType: 'success' },
+  Confirmed: { label: 'Mark Complete',       next: 'Completed', cls: 'bg-green-500 hover:bg-green-600 text-white', toastMsg: 'Appointment marked complete!', toastType: 'pending' },
 };
 
 export default function ProviderDashboard() {
   const { user, appointments, updateAppointmentStatus } = useApp();
-  const [summaries, setSummaries]         = useState({});   // id -> text
-  const [loadingSummary, setLoadingSummary] = useState({}); // id -> bool
+  const { toast, showToast } = useToast();
+  const [summaries, setSummaries]           = useState({});
+  const [loadingSummary, setLoadingSummary] = useState({});
 
   async function handleLoadSummary(appt) {
     if (summaries[appt.id] !== undefined) return;
@@ -31,9 +33,15 @@ export default function ProviderDashboard() {
       setSummaries((prev) => ({ ...prev, [appt.id]: text }));
     } catch {
       setSummaries((prev) => ({ ...prev, [appt.id]: 'Unable to generate summary.' }));
+      showToast('Could not generate patient summary.', 'error');
     } finally {
       setLoadingSummary((prev) => ({ ...prev, [appt.id]: false }));
     }
+  }
+
+  function handleStatusUpdate(appt, action) {
+    updateAppointmentStatus(appt.id, action.next);
+    showToast(action.toastMsg, action.toastType);
   }
 
   return (
@@ -48,6 +56,10 @@ export default function ProviderDashboard() {
 
         {appointments.length === 0 ? (
           <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
+            <svg className="w-12 h-12 text-gray-200 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
             <p className="text-gray-400 text-base">No appointments yet.</p>
             <p className="text-gray-400 text-sm mt-1">Patient bookings will appear here.</p>
           </div>
@@ -59,9 +71,9 @@ export default function ProviderDashboard() {
                 <div key={appt.id} className="bg-white rounded-xl border border-gray-200 p-5">
                   {/* Header row */}
                   <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="font-semibold text-[#0F172A]">{appt.patientEmail ?? 'Patient'}</p>
-                      <p className="text-sm text-gray-500 mt-0.5">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#0F172A] truncate">{appt.patientEmail ?? 'Patient'}</p>
+                      <p className="text-sm text-gray-500 mt-0.5 truncate">
                         {appt.specialty} · {appt.availability}
                       </p>
                     </div>
@@ -97,7 +109,7 @@ export default function ProviderDashboard() {
                   {action && (
                     <div className="mt-3 flex justify-end">
                       <button
-                        onClick={() => updateAppointmentStatus(appt.id, action.next)}
+                        onClick={() => handleStatusUpdate(appt, action)}
                         className={`${action.cls} text-sm font-semibold px-4 py-2 rounded-lg transition-colors`}
                       >
                         {action.label}
@@ -110,6 +122,8 @@ export default function ProviderDashboard() {
           </div>
         )}
       </div>
+
+      <Toast toast={toast} />
     </div>
   );
 }
