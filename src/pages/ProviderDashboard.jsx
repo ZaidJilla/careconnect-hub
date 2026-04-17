@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import Navbar from '../components/Navbar';
 import StatusBadge from '../components/StatusBadge';
 import { generatePatientSummary } from '../lib/ai.js';
 import { useToast, Toast } from '../components/Toast';
+import DashboardSkeleton from '../components/Skeleton';
+import EmptyState from '../components/EmptyState';
 
 function Spinner() {
   return (
@@ -24,6 +26,12 @@ export default function ProviderDashboard() {
   const { toast, showToast } = useToast();
   const [summaries, setSummaries]           = useState({});
   const [loadingSummary, setLoadingSummary] = useState({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(t);
+  }, []);
 
   async function handleLoadSummary(appt) {
     if (summaries[appt.id] !== undefined) return;
@@ -48,21 +56,20 @@ export default function ProviderDashboard() {
     <div className="min-h-screen bg-gray-50">
       <Navbar />
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="max-w-4xl mx-auto px-4 py-8 page-enter">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-[#0F172A]">Provider Dashboard</h1>
           <p className="text-gray-500 mt-1 text-sm">Welcome, {user?.email}</p>
         </div>
 
-        {appointments.length === 0 ? (
-          <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
-            <svg className="w-12 h-12 text-gray-200 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            <p className="text-gray-400 text-base">No appointments yet.</p>
-            <p className="text-gray-400 text-sm mt-1">Patient bookings will appear here.</p>
-          </div>
+        {loading ? (
+          <DashboardSkeleton cards={3} />
+        ) : appointments.length === 0 ? (
+          <EmptyState
+            icon="calendar"
+            title="No appointments yet."
+            message="Patient bookings will appear here once confirmed."
+          />
         ) : (
           <div className="space-y-4">
             {[...appointments].reverse().map((appt) => {

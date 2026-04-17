@@ -22,7 +22,7 @@ export function Toast({ toast }) {
   const bg = TYPE_STYLES[toast.type] ?? 'bg-green-500';
   return (
     <div
-      className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 ${bg} text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-lg max-w-[90vw] text-center`}
+      className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 toast-enter ${bg} text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-lg max-w-[90vw] text-center`}
     >
       {toast.message}
     </div>
